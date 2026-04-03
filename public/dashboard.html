@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopee Partner Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ee4d2d;
+      --bg: #0f172a;
+      --surface: rgba(30, 41, 59, 0.7);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #020617, #0f172a);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 span {
+      color: var(--primary);
+    }
+
+    #shop-select {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    #shop-select option {
+      background: #1e293b;
+      color: var(--text);
+    }
+
+    main {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      box-sizing: border-box;
+      flex-grow: 1;
+    }
+
+    .loader-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 50vh;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255,255,255,0.1);
+      border-left-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      border-color: rgba(238, 77, 45, 0.3);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--primary);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-sn {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem 0;
+      color: #fff;
+    }
+
+    .order-status {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .order-detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .label {
+      color: var(--text-muted);
+    }
+
+    .value {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .total-amount {
+      font-size: 1.25rem;
+      color: #10b981;
+    }
+
+    .items-container {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 0.75rem;
+      background: rgba(0,0,0,0.2);
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .item img {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: #2d3748;
+    }
+
+    .item-details {
+      flex-grow: 1;
+      font-size: 0.8rem;
+    }
+
+    .item-name {
+      font-weight: 600;
+      margin-bottom: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .item-qty {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      text-align: center;
+      background: rgba(239, 68, 68, 0.1);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span>Shopee</span> Dashboard</h1>
+    <div>
+      <select id="shop-select" onchange="loadDashboard()" style="display: none;"></select>
+    </div>
+    <div style="font-size: 0.9rem; color: var(--text-muted);" id="last-updated">Updating...</div>
+  </header>
+
+  <main>
+    <div id="content">
+      <div class="loader-container">
+        <div class="spinner"></div>
+        <p>Tuning in to Shopee API...</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function init() {
+      try {
+        const shopsRes = await fetch('/shops');
+        const shops = await shopsRes.json();
+        const select = document.getElementById('shop-select');
+        
+        if (shops.length === 0) {
+          document.getElementById('content').innerHTML = '<div class="error-msg">Belum ada toko yang terintegrasi. Silakan login ke aplikasi Shopee Open Platform Anda.</div>';
+          document.getElementById('last-updated').innerText = '';
+          return;
+        }
+
+        select.style.display = 'block';
+        shops.forEach(shop_id => {
+          const option = document.createElement('option');
+          option.value = shop_id;
+          option.innerText = `📦 Toko: ${shop_id}`;
+          select.appendChild(option);
+        });
+
+        // Trigger loaded
+        loadDashboard();
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('content').innerHTML = `<div class="error-msg">Gagal memuat daftar toko.</div>`;
+      }
+    }
+
+    async function loadDashboard() {
+      const content = document.getElementById('content');
+      const shop_id = document.getElementById('shop-select').value;
+      if (!shop_id) return;
+      
+      content.innerHTML = '<div class="loader-container"><div class="spinner"></div><p>Menarik data pesanan...</p></div>';
+      
+      try {
+        // 1. Fetch Order List for specific shop
+        const ordersRes = await fetch(`/orders?shop_id=${shop_id}`);
+        const ordersData = await ordersRes.json();
+        if (ordersRes.status !== 200) {
+          throw new Error(ordersData.error || 'Gagal load order list');
+        }
+        const orders = ordersData?.response?.order_list || [];
+
+        if (orders.length === 0) {
+          content.innerHTML = '<div class="error-msg">Tidak ada order dalam 7 hari terakhir.</div>';
+          return;
+        }
+
+        // 2. Extract Order SNs to fetch details in bulk
+        const orderSNs = orders.map(o => o.order_sn).join(',');
+
+        // 3. Fetch Order Details for specific shop
+        const detailsRes = await fetch(`/order-detail?shop_id=${shop_id}&order_sn=${orderSNs}`);
+        const detailsData = await detailsRes.json();
+        if (detailsRes.status !== 200) {
+          throw new Error(detailsData.error || 'Gagal load order detail');
+        }
+        const detailedOrders = detailsData?.response?.order_list || [];
+
+        // 4. Map them together
+        const orderMap = new Map();
+        detailedOrders.forEach(o => {
+          orderMap.set(o.order_sn, o);
+        });
+
+        // 5. Render
+        let html = '<div class="grid">';
+
+        orders.forEach(order => {
+          const detail = orderMap.get(order.order_sn) || {};
+          const status = order.order_status || 'UNKNOWN';
+          const total = detail.total_amount ? `Rp ${(detail.total_amount).toLocaleString('id-ID')}` : 'Rp 0';
+          const buyer = detail.buyer_user_id ? `UserID: ${detail.buyer_user_id}` : '-';
+          
+          let itemsHtml = '';
+          if (detail.item_list && detail.item_list.length > 0) {
+            itemsHtml += '<div class="items-container">';
+            detail.item_list.forEach(item => {
+              const imgUrl = item.image_info?.image_url || 'https://via.placeholder.com/40';
+              itemsHtml += `
+                <div class="item">
+                  <img src="${imgUrl}" alt="${item.item_name}">
+                  <div class="item-details">
+                    <div class="item-name">${item.item_name}</div>
+                    <div><span class="item-qty">${item.model_quantity_purchased}x</span> @ Rp ${(item.model_discounted_price || 0).toLocaleString('id-ID')}</div>
+                  </div>
+                </div>
+              `;
+            });
+            itemsHtml += '</div>';
+          }
+
+          html += `
+            <div class="card">
+              <div class="order-header">
+                <div>
+                  <h3 class="order-sn">${order.order_sn}</h3>
+                </div>
+                <span class="order-status">${status}</span>
+              </div>
+              <div class="order-detail-row">
+                <span class="label">Buyer</span>
+                <span class="value">${buyer}</span>
+              </div>
+              <div class="order-detail-row">
+                <span class="label">Total Amount</span>
+                <span class="value total-amount">${total}</span>
+              </div>
+              ${itemsHtml}
+            </div>
+          `;
+        });
+
+        html += '</div>';
+        content.innerHTML = html;
+        document.getElementById('last-updated').innerText = `Last update: ${new Date().toLocaleTimeString()}`;
+
+      } catch (err) {
+        console.error(err);
+        content.innerHTML = `<div class="error-msg">Gagal memuat data dari server. Pastikan API Shopee terhubung dengan baik.</div>`;
+      }
+    }
+
+    // Init
+    init();
+  </script>
+</body>
+</html>
